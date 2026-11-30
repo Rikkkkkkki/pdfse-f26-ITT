@@ -10,13 +10,23 @@
 
 ## Events
 
-| Step | Event (actor_verb_object) | Fired by | Properties | Owner | Live |
+Names and properties below are copied from `app/app/page.tsx` (checked 2026-12-01). **Live = yes** only where the event is seen in PostHog from production (the shared dashboard). **check** = in the code and deployed, but nobody has yet confirmed it in PostHog; the owner confirms it in Activity and changes it to yes. **not deployed** = in the code, not on the live site yet.
+
+| Step | Event | Fired by | Properties | Owner | Live |
 |---|---|---|---|---|---|
-| Acquisition | `learner_opens_app` | learner | `source`, `referrer` | TT | yes |
-| Activation (precursor) | `learner_selects_category` | learner | `category_id`, `stack_name` | TTC | yes |
-| Activation (north star) ★ | `user_commits_stack` | learner | `project_category`, `stack_name`, `project_idea` | TTC | yes |
-| Retention / Progress | `milestone_step_toggled` | learner | `step_index`, `completed`, `stack` | TTC | yes |
-| Engagement | `starter_command_copied` | learner | `stack` | IG | yes |
+| Acquisition | `$pageview` (PostHog's automatic page view, `capture_pageview: true`) | learner | PostHog defaults (`$current_url`, `$referrer`, device) | TT | yes (dashboard funnel step 1) |
+| Activation (precursor) | `stack_selected` | learner | `stack_id`, `previous_stack_id`, `selection_count` | TTC | yes (dashboard funnel step 2) |
+| Activation (north star) ★ | `user_commits_stack` (first lock in this browser) | learner | `stack_id`, `stack_name`, `has_idea`, `stacks_viewed`, `ms_since_page_load`; `used_ai_plan` not deployed | TTC | yes (dashboard, all three tiles) |
+| Activation (repeat) | `stack_recommitted` (a lock after unlocking) | learner | same as `user_commits_stack` | TTC | check |
+| Retention / Progress | `milestone_step_toggled` | learner | `stack_id`, `step_index`, `completed`, `minutes_since_commit` | TTC | yes (dashboard retention tile) |
+| Engagement | `starter_command_copied` | learner | `stack_id` | IG | check |
+| Progress (Day 1 done) | `day1_proof_submitted` | learner | `stack_id`, `proof_host` (host name only, not the full link), `steps_done`, `minutes_since_commit` | TTC | check |
+| Change of mind | `change_selection_clicked` (unlocks the stack) | learner | `stack_id`, `steps_done`, `minutes_since_commit`, `had_proof` | TTC | check |
+| AI plan: asked | `plan_requested` | learner | `chars` (length only, never the text) | TTC | not deployed |
+| AI plan: shown | `plan_shown` | system, after the learner asks | `stack_id` (or `none`), `latency_ms`, `model_ms`, `model` | TTC | not deployed |
+| AI plan: failed | `plan_failed` | system, after the learner asks | `reason`, `latency_ms` | TTC | not deployed |
+
+The project idea text is never sent to PostHog. `user_commits_stack` carries only `has_idea` (true or false). An earlier version of this file listed a `project_idea` property; the code never sent it.
 
 ## Rules we are following
 
@@ -51,3 +61,5 @@
 **Internal filter set in PostHog:** `Host does not contain localhost`, test distinct IDs excluded.
 
 **Checked by:** TTC · **events still not Live, with owner and by when:** none; all 5 journey events verified live.
+
+**Corrected 2026-12-01:** the line above was wrong. `learner_opens_app` and `learner_selects_category` never fired: the app sends PostHog's `$pageview` and `stack_selected` instead, which is what the dashboard funnel already uses. Property lists also differed from the code (`project_category` and `project_idea` were never sent). Found while preparing the Lab 8 readout, by comparing this file with `app/app/page.tsx`. The Events table above now matches the code. The reconcile itself (PostHog 3 = walk 3) counted `user_commits_stack`, whose name was always right, so the gate result stands. Owner of the remaining "check" rows: as listed in the table, by Lab 9.

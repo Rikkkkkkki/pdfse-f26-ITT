@@ -32,3 +32,13 @@ export const captureEvent = (
     }
   }
 };
+
+export const getDistinctId = (): string | null => {
+  try {
+    return typeof window !== "undefined" && posthog.__loaded
+      ? posthog.get_distinct_id()
+      : null;
+  } catch {
+    return null;
+  }
+};

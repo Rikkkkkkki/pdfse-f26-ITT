@@ -3,8 +3,14 @@
 import { useState, useEffect, useRef } from "react";
 import type { FormEvent } from "react";
 import { Syne, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
-import { initPostHog, captureEvent } from "@/lib/posthog";
+import { initPostHog, captureEvent, getDistinctId } from "@/lib/posthog";
 import { STACKS, STACK_ORDER, type StackId } from "@/lib/stacks";
+import {
+  MAX_PROJECT_CHARS,
+  isStackId,
+  type Plan,
+  type PlanResponse,
+} from "@/lib/plan-shared";
 
 const display = Syne({
   subsets: ["latin"],
@@ -26,6 +32,9 @@ const mono = IBM_Plex_Mono({
 });
 
 const STORAGE_KEY = "stacklock:v2";
+// TODO(team): point at the published privacy notice once it is final.
+const PRIVACY_URL =
+  "https://github.com/Rikkkkkkki/pdfse-f26-ITT/blob/main/07-legal/privacy-notice.md";
 
 const RANDOM_IDEAS = [
   "A Telegram bot that reminds me to drink water",
@@ -42,7 +51,10 @@ interface SavedState {
   hasCommittedBefore: boolean;
   checked: number[];
   proofUrl: string | null;
+  plan?: Plan | null;
 }
+
+type PlanState = "idle" | "loading" | "failed";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -105,6 +117,8 @@ export default function Home() {
   const [lockSnap, setLockSnap] = useState(false);
   const [unlockConfirm, setUnlockConfirm] = useState(false);
   const [isCelebrating, setIsCelebrating] = useState(false);
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [planState, setPlanState] = useState<PlanState>("idle");
 
   const loadedAt = useRef<number>(Date.now());
   const selectionCount = useRef(0);
@@ -112,7 +126,11 @@ export default function Home() {
 
   const stack = STACKS[selected];
   const isCommitted = committedAt !== null;
-  const total = stack.day1Milestones.length;
+  // The AI plan's steps replace the fixed ones only for the stack it chose.
+  const planApplies = plan !== null && plan.stack_id === selected;
+  const milestones =
+    planApplies && plan ? plan.day1_steps : stack.day1Milestones;
+  const total = milestones.length;
 
   useEffect(() => {
     initPostHog();
@@ -127,6 +145,12 @@ export default function Home() {
         if (Array.isArray(s.checked))
           setChecked(s.checked.filter((n) => Number.isInteger(n)));
         if (typeof s.proofUrl === "string") setProofUrl(s.proofUrl);
+        if (
+          s.plan &&
+          (s.plan.stack_id === "none" || isStackId(s.plan.stack_id)) &&
+          Array.isArray(s.plan.day1_steps)
+        )
+          setPlan(s.plan);
       }
     } catch {}
     setHydrated(true);
@@ -142,6 +166,7 @@ export default function Home() {
         hasCommittedBefore,
         checked,
         proofUrl,
+        plan,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {}
@@ -153,6 +178,7 @@ export default function Home() {
     hasCommittedBefore,
     checked,
     proofUrl,
+    plan,
   ]);
 
   const handleSelect = (id: StackId) => {
@@ -165,6 +191,45 @@ export default function Home() {
     });
     setSelected(id);
     setChecked([]);
+  };
+
+  const handleMakePlan = async () => {
+    const text = idea.trim();
+    if (!text || planState === "loading" || isCommitted) return;
+    setPlanState("loading");
+    const started = Date.now();
+    captureEvent("plan_requested", { chars: text.length });
+    let reason = "network";
+    try {
+      const res = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project: text }),
+      });
+      const data = (await res.json()) as PlanResponse;
+      if (data.ok) {
+        setPlan(data.plan);
+        setPlanState("idle");
+        if (data.plan.stack_id !== "none") {
+          setSelected(data.plan.stack_id);
+          setChecked([]);
+        }
+        captureEvent("plan_shown", {
+          stack_id: data.plan.stack_id,
+          latency_ms: Date.now() - started,
+          model_ms: data.latency_ms,
+          model: data.model,
+        });
+        return;
+      }
+      reason = data.reason;
+    } catch {}
+    setPlan(null);
+    setPlanState("failed");
+    captureEvent("plan_failed", {
+      reason,
+      latency_ms: Date.now() - started,
+    });
   };
 
   const handleRollDice = () => {
@@ -180,10 +245,24 @@ export default function Home() {
         stack_id: selected,
         stack_name: stack.name,
         has_idea: idea.trim().length > 0,
+        used_ai_plan: planApplies,
         stacks_viewed: selectionCount.current + 1,
         ms_since_page_load: Date.now() - loadedAt.current,
       },
     );
+    // Mirror the commit to Neon so PostHog counts can be reconciled with SQL.
+    // Fire-and-forget: a DB failure must never block the learner.
+    fetch("/api/commit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        event: hasCommittedBefore ? "stack_recommitted" : "user_commits_stack",
+        stack_id: selected,
+        has_idea: idea.trim().length > 0,
+        distinct_id: getDistinctId(),
+      }),
+      keepalive: true,
+    }).catch(() => {});
     setCommittedAt(Date.now());
     setHasCommittedBefore(true);
     setUnlockConfirm(false);
@@ -446,6 +525,14 @@ export default function Home() {
                 <p className="mt-2 max-w-lg text-base leading-relaxed text-[var(--muted)]">
                   {stack.tagline}
                 </p>
+                {planApplies && plan && (
+                  <p className="mt-3 max-w-lg rounded-md border border-[var(--green)]/30 bg-[var(--green-soft)] px-3 py-2 text-sm leading-relaxed text-[var(--ink)]">
+                    <span className="font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-[0.2em] text-[var(--green)] uppercase">
+                      your plan ·{" "}
+                    </span>
+                    {plan.why}
+                  </p>
+                )}
               </div>
 
               <div className="grid flex-1 gap-0 md:grid-cols-2">
@@ -509,14 +596,22 @@ export default function Home() {
                     type="text"
                     disabled={isCommitted}
                     value={idea}
-                    onChange={(e) => setIdea(e.target.value)}
+                    maxLength={MAX_PROJECT_CHARS}
+                    onChange={(e) => {
+                      setIdea(e.target.value);
+                      if (plan) setPlan(null);
+                      if (planState === "failed") setPlanState("idle");
+                    }}
                     placeholder="A budgeting tracker for university students..."
                     className="w-full rounded-lg border border-[var(--line-strong)] bg-black/40 px-4 py-3 font-[family-name:var(--font-mono)] text-sm text-[var(--ink)] placeholder:text-[var(--dim)] focus:border-[var(--green)] focus:ring-1 focus:ring-[var(--green)] focus:outline-none disabled:opacity-50 transition-colors"
                   />
                   {!isCommitted && (
                     <button
                       type="button"
-                      onClick={handleRollDice}
+                      onClick={() => {
+                        handleRollDice();
+                        setPlan(null);
+                      }}
                       className="shrink-0 rounded-lg border border-[var(--line-strong)] bg-black/40 px-4 py-3 hover:border-[var(--green)] focus:outline-none transition-colors cursor-pointer"
                       aria-label="Random Idea"
                       title="Roll for a random idea"
@@ -525,6 +620,53 @@ export default function Home() {
                     </button>
                   )}
                 </div>
+
+                {!isCommitted && (
+                  <div className="mt-3">
+                    <button
+                      type="button"
+                      onClick={handleMakePlan}
+                      disabled={!idea.trim() || planState === "loading"}
+                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--green)] bg-[var(--green-soft)] px-4 py-2.5 font-[family-name:var(--font-mono)] text-xs font-bold tracking-wide text-[var(--green)] hover:bg-[var(--green)] hover:text-[#04140c] disabled:cursor-not-allowed disabled:opacity-40 transition-colors cursor-pointer"
+                    >
+                      {planState === "loading"
+                        ? "making your plan..."
+                        : "make my plan"}
+                    </button>
+                    <p className="mt-2 max-w-md text-[11px] leading-relaxed text-[var(--dim)]">
+                      We send what you type to Google&apos;s Gemini AI to
+                      write your plan, and Google may use it to improve its
+                      products. Don&apos;t include names, contacts or
+                      anything private. By pressing Make my plan you agree. Or
+                      pick a stack from the list instead.{" "}
+                      <a
+                        href={PRIVACY_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline hover:text-[var(--muted)]"
+                      >
+                        Privacy notice
+                      </a>
+                    </p>
+                    {planState === "failed" && (
+                      <p
+                        role="status"
+                        className="mt-2 text-xs text-[var(--danger)]"
+                      >
+                        Couldn&apos;t make a plan right now. Pick a stack from
+                        the list and lock it; the steps below still work.
+                      </p>
+                    )}
+                    {plan?.stack_id === "none" && (
+                      <p
+                        role="status"
+                        className="mt-2 rounded-md border border-[var(--line-strong)] bg-black/30 px-3 py-2 text-sm text-[var(--muted)]"
+                      >
+                        {plan.note}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {!isCommitted ? (
                   <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -588,10 +730,10 @@ export default function Home() {
             </div>
 
             <ol>
-              {stack.day1Milestones.map((milestone, idx) => {
+              {milestones.map((milestone, idx) => {
                 const isChecked = checked.includes(idx);
                 return (
-                  <li key={milestone} className="border-b border-[var(--line)]">
+                  <li key={idx} className="border-b border-[var(--line)]">
                     <label
                       className={`flex cursor-pointer items-start gap-5 px-6 py-5 transition-colors ${isChecked ? "bg-[var(--green-soft)]" : "hover:bg-white/[0.02]"}`}
                     >

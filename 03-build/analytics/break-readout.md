@@ -1,0 +1,106 @@
+# Field-week readout
+
+One page on what real people did between Lab 7 and Lab 8. Counts, never percentages. Source for every count: the public PostHog dashboard linked in `README.md` ("Stacklock north star"), read on 2026-12-01.
+
+**Our state:** A: real people used it.
+
+## 1. Is it real?
+
+| Source | Count of `user_commits_stack` | Window | How it was counted |
+|---|---|---|---|
+| PostHog | 13 people; about 16 events | Fri 20 Nov to Thu 26 Nov 2026 (first and last day with any commit: 20 Nov and 25 Nov) | People: funnel insight `Pageview → stack_selected → user_commits_stack`, last step. Events: `user_commits_stack count` trends tile, read off the daily chart (4, 2, 3, 3, 2, 2) [TTC: replace with the exact total from the insight's table view] |
+| Database | none | same | The Neon `commitments` table did not exist during the field week; `/api/commit` was built on 30 Nov and is not deployed yet (no Vercel access). |
+
+**Match:** cannot be checked for the field week, and we say so instead of claiming it. Two things follow. First, 13 people versus about 16 events means some people locked more than once (each new browser counts as a new person in PostHog, and `stack_recommitted` is a separate event, so the extra events are unexplained) [TTC: open the persons list on the commit step and count events per person]. Second, the reconcile against SQL starts the day `DATABASE_URL` is set in Vercel; from then on both counts are compared every week.
+
+**Internal filter:** [TTC: confirm that "Filter out internal and test users" is on for all three tiles. If it is off, our own test locks are inside the 13.]
+
+## 2. Prediction against reality
+
+**Our prediction, pasted from `sprint-2.md` exactly as committed:** "By Lab 8: 12 `user_commits_stack` events from real external learners, not our team. Also: at least 6 `starter_command_copied` events. We are wrong if: fewer than 4 learners lock a stack, or if more than 60% drop off between category selection and committing."
+
+| What we predicted | Predicted | Real |
+|---|---|---|
+| `user_commits_stack` from real external learners | 12 | 13 people (about 16 events) |
+| `starter_command_copied` | at least 6 | [IG: Trends insight on `starter_command_copied`, same window, filter on] |
+| Of the 5 learners we sent it to, how many locked | (not predicted) | 5 of 5 |
+
+**Did "we are wrong if" fire?** No. 13 people locked a stack, not fewer than 4. Between selecting and committing, 2 of 15 stopped, not more than 60% (9 of 15 would have had to stop).
+
+**What the prediction did not foresee:** only 5 of the 13 are people we sent the link to. The other 8 came from the link being passed around in group chats and among friends. We do not know who they are, or whether they are in our ICP (first-time builders) or classmates trying a friend's project.
+
+## 3. Where people stop
+
+| Journey step (event name, pasted) | Count, real people only |
+|---|---|
+| `$pageview` (opened the page; shown as "Pageview" in the funnel) | 17 |
+| `stack_selected` | 15 |
+| `user_commits_stack` (north star) | 13 |
+| Came back on any later day and ticked a Day 1 step (`milestone_step_toggled`, retention tile, day 1 to day 7) | 0 |
+
+Same-day progress after the lock (`milestone_step_toggled`, `starter_command_copied`, `day1_proof_submitted` on day 0) is not on the dashboard. [IG: add a funnel `user_commits_stack → starter_command_copied → milestone_step_toggled → day1_proof_submitted`, same window, and paste the counts here.]
+
+**Widest drop:** between locking a stack and coming back: 13 locked, 0 came back on a later day. Before the lock the drops are 2 (17 to 15) and 2 (15 to 13).
+
+## 4. Who is standing at the drop
+
+**The actor:** the learner, after the lock, once the tab is closed. Nothing in StackLock reaches them after that: no account, no email, no reminder.
+
+| Person or group (code names) | What reached them | What they did | What they did not do |
+|---|---|---|---|
+| Giorgi-K, 1st-year CS student (log 01) | Messenger DM from TTC | Opened, picked a stack, locked it | Come back on a later day |
+| Nika-K, aspiring game dev (log 05) | Messenger DM from TTC | Opened, picked a stack, locked it | Come back on a later day |
+| Mariam-T, frontend switcher (log 06) | Messenger message from TT | Opened, picked a stack, locked it | Come back on a later day |
+| Konstantin-T, career changer (log 07) | Messenger / email from TT | Opened, picked a stack, locked it | Come back on a later day. His project (an Excel automation tool, log 07) fits none of our four stacks, so whatever he locked was a forced fit |
+| Sandro-K, 2nd-year student (log 08) | Messenger DM from IG | Opened, picked a stack, locked it | Come back on a later day |
+| 8 people from group chats and friends | The link, forwarded | Opened; 8 locked [check against the funnel's persons list] | Come back on a later day |
+
+"Did not come back" for each named person is inferred from the total: 0 of 13 returned, so none of the five did. Which stack each one locked, and whether they ticked steps on the first day, is not yet matched to names.
+
+**One count that sizes the drop, and where it came from:** 0 of 13. Retention tile on the shared dashboard: cohorts by first `user_commits_stack`, returning with `milestone_step_toggled`; cohort sizes 4 (20 Nov), 2 (21 Nov), 1 (22 Nov), 3 (23 Nov), 2 (24 Nov), 1 (25 Nov); day 1 to day 7 are 0 in every cohort.
+
+## 5. What the data refuses to say
+
+The retention tile cannot tell a learner who finished all three steps on the first evening (and had no reason to return) from one who closed the tab and gave up. That difference decides what we build next.
+
+| Question | Who we ask (code name) | Asked by, and by when |
+|---|---|---|
+| After you locked the stack, what did you do that evening, and what happened next? | Giorgi-K | TTC, by Thu 3 Dec; logged as `11-...` |
+| Did you run the starter command? Where did you stop? | Sandro-K | IG, by Thu 3 Dec; logged as `12-...` |
+| Which stack did you lock for the Excel tool, and did it make sense for it? | Konstantin-T | TT, by Fri 4 Dec; logged as `13-...` |
+
+Every conversation is logged in `01-discovery/interview-logs/`, numbered on from log 10. Ask "what happened next?", not "did you get stuck?" (log 10's note on leading questions).
+
+## 6. Claims
+
+**Direction (two claims our counts support):**
+1. Getting people to a lock is not where StackLock is weak: 13 of 17 people who opened the page locked a stack, including all 5 we sent it to.
+2. Nobody came back: 0 of 13 who locked returned on a later day to tick a step.
+
+**Not yet (one claim we are tempted to make, and who we must ask first):** "Learners give up after locking because the Day 1 steps are too hard." The counts cannot separate giving up from finishing on day 0. Ask Giorgi-K and Sandro-K first (section 5).
+
+## 7. What changes
+
+**Comes off the plan:** more work on the screen before the lock (layout, category cards, copy). 13 of 15 who selected a stack also locked it; there is little left to win there.
+
+**Goes on:** what happens after the lock. 0 of 13 came back. Experiment 1 (`03-build/experiments/experiment-1.md`) tests a hand-sent follow-up message the day after a lock. The AI plan (Wk8 line) also goes on, for a different reason: Konstantin-T's project fits none of our four stacks, and the fixed list made him pick one anyway.
+
+Added to `DECISIONS.md`:
+
+`Wk8 · Field-week read: predicted 12, real 13 people (5 we sent it to, 8 from forwarded links); widest drop after the lock, 13 locked and 0 came back on a later day, actor: the learner; pre-lock screen work comes off, day-after follow-up goes on as experiment 1 · evidence: 03-build/analytics/break-readout.md, 03-build/experiments/experiment-1.md · owner: TTC`
+
+## 8. Who is next
+
+**Our field table as a funnel:** asked 5 · link delivered 5 · opened 5 · did the first step (`stack_selected`) 5 · reached the north star 5. Plus 8 people we did not ask, who came through forwarded links.
+
+| Next person (code name, role) | Channel, and our evidence for it | Sent by | Sent in the lab? |
+|---|---|---|---|
+| Nick-K, self-taught, building a Telegram bot (log 03) | Messenger. He allowed a follow-up; all 5 field-week learners were reached by Messenger and all 5 locked | IG | [yes or no] |
+| Student5-K, 3rd-year, habit tracker (log 10) | In person at the student club, where TTC met him; agreed to a follow-up | TTC | [yes or no] |
+| Ana-T, design student, portfolio site (log 09) | Messenger, the channel she was first reached on; allowed a follow-up | TT | [yes or no] |
+| Giorgi-K's friend (log 01 commitment: "introduced a friend with the same situation") | Through Giorgi-K, on Messenger | TTC | [yes or no] |
+| Two classmates of Davit (log 04: "always ask me where to start") | Through Davit, via Tatia's friend. Second-hand lead, weaker evidence | TT | [yes or no] |
+
+**The exact message we sent:** "Hi, it's [name] from the StackLock team, we talked in October about your [project]. Last week 13 people used it to lock one stack for their project. Could you try it on Thursday evening and tell us what you did after you locked it?"
+
+**Target before Lab 9:** 5 new people holding a working link.

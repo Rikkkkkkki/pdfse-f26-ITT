@@ -61,11 +61,11 @@ Our definition of done: The StackLock single-screen web app runs live on Vercel 
 
 | Code name and role | Log or session they come from | How the link reaches them | Sent by, and by when | Opened? (fill in during the week) |
 |---|---|---|---|---|
-| Giorgi-K · 1st-year CS student | `01-discovery/interview-logs/01-student-kutaisi.md` | Messenger DM | TTC, Friday 18:00 | |
-| Nika-K · Aspiring game dev | `01-discovery/interview-logs/05-gamer-kutaisi.md` | Messenger DM | TTC, Saturday 12:00 | |
-| Mariam-T · Frontend switcher | `01-discovery/interview-logs/06-bootcamp-tbilisi.md` | Messenger message | TT, Friday 19:00 | |
-| Konstantin-T · Career changer | `01-discovery/interview-logs/07-careerchanger-tbilisi.md` | Messenger / Email | TT, Saturday 11:00 | |
-| Sandro-K · 2nd-year CS student | `01-discovery/interview-logs/08-student-kutaisi.md` | Messenger DM | IG, Saturday 14:00 | |
+| Giorgi-K · 1st-year CS student | `01-discovery/interview-logs/01-student-kutaisi.md` | Messenger DM | TTC, Friday 18:00 | Yes; locked a stack |
+| Nika-K · Aspiring game dev | `01-discovery/interview-logs/05-gamer-kutaisi.md` | Messenger DM | TTC, Saturday 12:00 | Yes; locked a stack |
+| Mariam-T · Frontend switcher | `01-discovery/interview-logs/06-bootcamp-tbilisi.md` | Messenger message | TT, Friday 19:00 | Yes; locked a stack |
+| Konstantin-T · Career changer | `01-discovery/interview-logs/07-careerchanger-tbilisi.md` | Messenger / Email | TT, Saturday 11:00 | Yes; locked a stack |
+| Sandro-K · 2nd-year CS student | `01-discovery/interview-logs/08-student-kutaisi.md` | Messenger DM | IG, Saturday 14:00 | Yes; locked a stack |
 
 **What we tell them:** "Hey! We built a tool that cuts through tutorial paralysis and gives you one locked stack plus a 30-minute Day 1 setup checklist for your project. Try picking your stack here: https://pdfse-f26-itt.vercel.app and see if it gets you to working code."
 
