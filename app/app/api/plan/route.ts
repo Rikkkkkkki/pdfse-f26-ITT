@@ -32,6 +32,11 @@ const ATTEMPT_TIMEOUT_MS = 6_000;
 const TOTAL_BUDGET_MS = 16_000;
 const RETRYABLE = new Set([408, 429, 503, 504]);
 
+// Layer: skip window. A model that just failed is skipped for 60 s, so a dead
+// or out-of-quota model does not cost every request a timeout. Per instance.
+const SKIP_MS = 60_000;
+const cooldownUntil = new Map<string, number>();
+
 // Layer: kill switch. Set PLAN_ENABLED=false in Vercel to turn the feature off.
 const enabled = () => process.env.PLAN_ENABLED !== "false";
 
@@ -159,9 +164,11 @@ export async function POST(request: Request) {
 
   try {
     let response: Awaited<ReturnType<typeof attempt>> | null = null;
-    let model = MODELS[0];
-    for (let i = 0; i < MODELS.length; i++) {
-      model = MODELS[i];
+    const ready = MODELS.filter((m) => (cooldownUntil.get(m) ?? 0) <= Date.now());
+    const chain = ready.length > 0 ? ready : MODELS;
+    let model = chain[0];
+    for (let i = 0; i < chain.length; i++) {
+      model = chain[i];
       try {
         response = await attempt(model);
         break;
@@ -173,10 +180,11 @@ export async function POST(request: Request) {
               ? 408
               : 0;
         const timeLeft = TOTAL_BUDGET_MS - (Date.now() - started);
-        if (!RETRYABLE.has(status) || i === MODELS.length - 1 || timeLeft < 2_000) {
+        if (RETRYABLE.has(status)) cooldownUntil.set(model, Date.now() + SKIP_MS);
+        if (!RETRYABLE.has(status) || i === chain.length - 1 || timeLeft < 2_000) {
           throw err;
         }
-        console.warn(`[plan] ${model} unavailable (${status}), trying next`);
+        console.warn(`[plan] ${model} unavailable (${status}), skipped for 60 s, trying next`);
       }
     }
     if (!response) return fail("provider_error", 502);

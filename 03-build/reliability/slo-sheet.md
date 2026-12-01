@@ -38,6 +38,10 @@ With fewer than 20 requests in a window the target is reported as "too few to sa
 
 On 2026-12-01 three local test runs (about 60 plan calls) used up the day's free quota on `gemini-3.8-flash` and `gemini-3.7-flash`; from then on every plan came from `gemini-3.5-flash-lite`, the last model in the chain. Its quota is the last line before `plan_failed`. A busy launch day could hit it. Watch `plan_shown.model` (which model answered) next to the targets; if most answers come from Flash-Lite, or `plan_failed` with `rate_limited` appears, quota is the cause.
 
+## Measured so far (local eval, 2026-12-01, not production)
+
+Eval run 02: 13 of 20 plans (65%) came back in under 8 seconds, against target 2 (90%); run 03: 20 of 20. Cause: when the two better models were out of quota or hanging, each hang cost about 6 seconds before the last model answered; the slowest plan took 16.6 seconds. Cases that went straight to the answering model took about 3 seconds. Fix applied: a model that fails is skipped for 60 seconds. Eval run 03 afterward: 20 of 20 plans under 8 seconds, slowest 4.4 s, median 2.7 s (`results/run-03.md`). This is a local run on the free tier, not production traffic, and it does not count against the targets; it shows where they will break first.
+
 ## Why these numbers, and what is a guess
 
 - 8 seconds is a guess: a typed request on a phone starts to feel broken after roughly that long. It is a first number to be changed once real latencies exist, with the old value kept in this file.

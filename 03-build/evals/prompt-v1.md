@@ -1,6 +1,6 @@
 # Prompt v1: StackLock plan generator
 
-**Status:** applied in `app/lib/plan.ts` on 2026-12-01, after eval run 01. Not yet evaluated: run 02 is planned for 2026-12-02 on a fresh day's free-tier quota. Everything not listed here (model chain, safety layers, output schema, what the app does with the answer) is unchanged from `prompt-v0.md`.
+**Status:** applied in `app/lib/plan.ts` on 2026-12-01, after eval run 01. Evaluated in run 02 (`results/run-02.md`): fixed cases 17 and 22, did not fix Georgian steps (06, 12), and caused a regression on case 13. Not accepted as final; replaced by `prompt-v2.md`. Everything not listed here (model chain, safety layers, output schema, what the app does with the answer) is unchanged from `prompt-v0.md`.
 
 ## What changed, and the case that caused it
 

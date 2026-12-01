@@ -9,7 +9,7 @@
 
 **The number from our readout that should move if it works:** learners reaching `user_commits_stack`. Today (field week) 13 people reached it out of 17 who opened the page (PostHog shared dashboard, `Pageview → stack_selected → user_commits_stack`). [Confirm that 13 is external people only; see readout section 1.]
 
-**Version zero lives at:** `03-build/evals/prompt-v0.md` · **Current version:** `prompt-v1.md` (after run 01; run 02 pending)
+**Version zero lives at:** `03-build/evals/prompt-v0.md` · **Current version:** `prompt-v2.md` (after runs 01 and 02)
 
 ## Where these cases come from, honestly
 
@@ -66,6 +66,10 @@ Stack expectations are decided by the team before any run, not after seeing outp
 **Spot-check rule for judged checks:** a human reads at least 6 of the judge's verdicts per run, at least 3 of them passes. If the judge never fails across all cases, it is not trusted until it is shown a deliberately bad answer and fails it.
 
 **Failure written up:** cases 17 and 22, wrong refusals of harmless projects, caught by check 3 (code) while the judge passed them. Full write-up and the prompt-v1 change in `results/run-01.md`. Also: cases 06 and 12 answered a Georgian input with English steps, missed by the judge and caught by the human spot-check.
+
+**Run 03 (prompt v2): 20 of 22 pass, every code check passes on every case.** Fixed run 02's regression on case 13; 06 and 12 (Georgian steps) are a known, accepted limitation; judge check 7 is read by a human and overruled on 4 cases. Details in `results/run-03.md`. Current prompt: `prompt-v2.md`.
+
+**Run 02 (prompt v1):** 19 of 22 pass. Fixed 17 and 22; 06 and 12 (Georgian steps) unchanged; v1 caused a new failure on case 13. Details, the judge's missed sanity case and a latency finding in `results/run-02.md`; prompt-v2 proposed there.
 
 **Results:** `03-build/evals/results/run-01.md` (2026-12-01, Flash-Lite answered every case): 18 of 22 fully pass after the human spot-check. Raw output in `run-01.json`. Cases also live in `cases.json`, which the runner `app/scripts/run-eval.mjs` reads.
 
