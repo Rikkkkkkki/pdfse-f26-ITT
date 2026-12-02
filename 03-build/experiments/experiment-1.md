@@ -27,7 +27,7 @@ Written before the first day, then frozen. The commit that adds this file is the
 
 One line each day it runs: what happened, any case that did not follow the plan.
 
-- [Wed 2 Dec]
+- Wed 2 Dec: **Off-plan:** the AI plan feature (`/api/plan`) went live today, before the experiment ends (TTC added `GEMINI_API_KEY` and `DATABASE_URL` in Vercel). Per the rule above, every lock with `used_ai_plan = true` from today on is reported separately and does not count toward the thresholds. [TT: today's messages]
 
 ## Result (filled in when it ends, not before)
 
