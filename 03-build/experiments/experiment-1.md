@@ -28,6 +28,7 @@ Written before the first day, then frozen. The commit that adds this file is the
 One line each day it runs: what happened, any case that did not follow the plan.
 
 - Wed 2 Dec: **Off-plan:** the AI plan feature (`/api/plan`) went live today, before the experiment ends (TTC added `GEMINI_API_KEY` and `DATABASE_URL` in Vercel). Per the rule above, every lock with `used_ai_plan = true` from today on is reported separately and does not count toward the thresholds. [TT: today's messages]
+- Wed 2 Dec: **The suspicion above is confirmed for the baseline:** PostHog (20 to 26 Nov, read 2 Dec) shows 12 of the 13 who locked ticked all three Day 1 steps on a single day. As written above, this experiment then measures the wrong thing: the run records that instead of a verdict, and the decision rule's failure branch does not apply. [Team: decide whether to keep sending messages, and what we test next]
 
 ## Result (filled in when it ends, not before)
 

@@ -16,15 +16,15 @@ Names and properties below are copied from `app/app/page.tsx` (checked 2026-12-0
 |---|---|---|---|---|---|
 | Acquisition | `$pageview` (PostHog's automatic page view, `capture_pageview: true`) | learner | PostHog defaults (`$current_url`, `$referrer`, device) | TT | yes (dashboard funnel step 1) |
 | Activation (precursor) | `stack_selected` | learner | `stack_id`, `previous_stack_id`, `selection_count` | TTC | yes (dashboard funnel step 2) |
-| Activation (north star) ★ | `user_commits_stack` (first lock in this browser) | learner | `stack_id`, `stack_name`, `has_idea`, `stacks_viewed`, `ms_since_page_load`; `used_ai_plan` not deployed | TTC | yes (dashboard, all three tiles) |
-| Activation (repeat) | `stack_recommitted` (a lock after unlocking) | learner | same as `user_commits_stack` | TTC | check |
+| Activation (north star) ★ | `user_commits_stack` (first lock in this browser) | learner | `stack_id`, `stack_name`, `has_idea`, `stacks_viewed`, `ms_since_page_load`; `used_ai_plan` (live since 2026-12-02) | TTC | yes (dashboard, all three tiles) |
+| Activation (repeat) | `stack_recommitted` (a lock after unlocking) | learner | same as `user_commits_stack` | TTC | yes (PostHog SQL insight, 2026-12-02, team test) |
 | Retention / Progress | `milestone_step_toggled` | learner | `stack_id`, `step_index`, `completed`, `minutes_since_commit` | TTC | yes (dashboard retention tile) |
-| Engagement | `starter_command_copied` | learner | `stack_id` | IG | check |
-| Progress (Day 1 done) | `day1_proof_submitted` | learner | `stack_id`, `proof_host` (host name only, not the full link), `steps_done`, `minutes_since_commit` | TTC | check |
-| Change of mind | `change_selection_clicked` (unlocks the stack) | learner | `stack_id`, `steps_done`, `minutes_since_commit`, `had_proof` | TTC | check |
-| AI plan: asked | `plan_requested` | learner | `chars` (length only, never the text) | TTC | not deployed |
-| AI plan: shown | `plan_shown` | system, after the learner asks | `stack_id` (or `none`), `latency_ms`, `model_ms`, `model` | TTC | not deployed |
-| AI plan: failed | `plan_failed` | system, after the learner asks | `reason`, `latency_ms` | TTC | not deployed |
+| Engagement | `starter_command_copied` | learner | `stack_id` | IG | yes (PostHog SQL insight, 2026-12-02) |
+| Progress (Day 1 done) | `day1_proof_submitted` | learner | `stack_id`, `proof_host` (host name only, not the full link), `steps_done`, `minutes_since_commit` | TTC | yes (PostHog SQL insight, 2026-12-02) |
+| Change of mind | `change_selection_clicked` (unlocks the stack) | learner | `stack_id`, `steps_done`, `minutes_since_commit`, `had_proof` | TTC | yes (PostHog SQL insight, 2026-12-02, team test) |
+| AI plan: asked | `plan_requested` | learner | `chars` (length only, never the text) | TTC | yes (PostHog SQL insight, 2026-12-02, team test) |
+| AI plan: shown | `plan_shown` | system, after the learner asks | `stack_id` (or `none`), `latency_ms`, `model_ms`, `model` | TTC | yes (PostHog SQL insight, 2026-12-02, team test) |
+| AI plan: failed | `plan_failed` | system, after the learner asks | `reason`, `latency_ms` | TTC | yes (PostHog SQL insight, 2026-12-02, team test) |
 
 The project idea text is never sent to PostHog. `user_commits_stack` carries only `has_idea` (true or false). An earlier version of this file listed a `project_idea` property; the code never sent it.
 

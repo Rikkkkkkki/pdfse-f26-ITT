@@ -8,12 +8,12 @@ One page on what real people did between Lab 7 and Lab 8. Counts, never percenta
 
 | Source | Count of `user_commits_stack` | Window | How it was counted |
 |---|---|---|---|
-| PostHog | 13 people; about 16 events | Fri 20 Nov to Thu 26 Nov 2026 (first and last day with any commit: 20 Nov and 25 Nov) | People: funnel insight `Pageview → stack_selected → user_commits_stack`, last step. Events: `user_commits_stack count` trends tile, read off the daily chart (4, 2, 3, 3, 2, 2) [TTC: replace with the exact total from the insight's table view] |
+| PostHog | 13 people; 16 events | Fri 20 Nov to Thu 26 Nov 2026 (first and last day with any commit: 20 Nov and 25 Nov) | People: funnel insight `Pageview → stack_selected → user_commits_stack`, last step. Events: 16, PostHog SQL insight counting `user_commits_stack` per `person_id`, 20 to 26 Nov, localhost hosts excluded, read 2026-12-02 (13 rows) |
 | Database | none | same | The Neon `commitments` table did not exist during the field week; `/api/commit` was built on 30 Nov and is not deployed yet (no Vercel access). |
 
-**Match:** cannot be checked for the field week, and we say so instead of claiming it. Two things follow. First, 13 people versus about 16 events means some people locked more than once (each new browser counts as a new person in PostHog, and `stack_recommitted` is a separate event, so the extra events are unexplained) [TTC: open the persons list on the commit step and count events per person]. Second, the reconcile against SQL starts the day `DATABASE_URL` is set in Vercel; from then on both counts are compared every week.
+**Match:** cannot be checked for the field week, and we say so instead of claiming it. Two things follow. First, 13 people versus 16 events means some people locked more than once (each new browser counts as a new person in PostHog, and `stack_recommitted` is a separate event, so the repeats are unexplained). Per person: 11 fired it once, 1 twice, 1 three times, so 3 events are repeats from 2 people. Second, the reconcile against SQL starts the day `DATABASE_URL` is set in Vercel; from then on both counts are compared every week.
 
-**Internal filter:** [TTC: confirm that "Filter out internal and test users" is on for all three tiles. If it is off, our own test locks are inside the 13.]
+**Internal filter:** "Filter out internal and test users" is on (confirmed by TTC, 2026-12-02).
 
 ## 2. Prediction against reality
 
@@ -21,8 +21,8 @@ One page on what real people did between Lab 7 and Lab 8. Counts, never percenta
 
 | What we predicted | Predicted | Real |
 |---|---|---|
-| `user_commits_stack` from real external learners | 12 | 13 people (about 16 events) |
-| `starter_command_copied` | at least 6 | [IG: Trends insight on `starter_command_copied`, same window, filter on] |
+| `user_commits_stack` from real external learners | 12 | 13 people (16 events) |
+| `starter_command_copied` | at least 6 | 9 events from 7 people (5 of them among the 13 who locked in the window) |
 | Of the 5 learners we sent it to, how many locked | (not predicted) | 5 of 5 |
 
 **Did "we are wrong if" fire?** No. 13 people locked a stack, not fewer than 4. Between selecting and committing, 2 of 15 stopped, not more than 60% (9 of 15 would have had to stop).
@@ -38,7 +38,15 @@ One page on what real people did between Lab 7 and Lab 8. Counts, never percenta
 | `user_commits_stack` (north star) | 13 |
 | Came back on any later day and ticked a Day 1 step (`milestone_step_toggled`, retention tile, day 1 to day 7) | 0 |
 
-Same-day progress after the lock (`milestone_step_toggled`, `starter_command_copied`, `day1_proof_submitted` on day 0) is not on the dashboard. [IG: add a funnel `user_commits_stack → starter_command_copied → milestone_step_toggled → day1_proof_submitted`, same window, and paste the counts here.]
+What the 13 who locked did between 20 and 26 Nov (PostHog SQL insight per `person_id`, localhost hosts excluded, read 2026-12-02). Each count is "did it at least once", in any order, not a strict funnel, and not limited to the day of the lock:
+
+| Event, among the 13 who locked | People |
+|---|---|
+| `milestone_step_toggled` | 12 |
+| `day1_proof_submitted` | 9 |
+| `starter_command_copied` | 5 |
+
+**Added 2026-12-02:** of the 13, 12 ticked all three Day 1 steps, and all 12 did every tick on a single day; 1 ticked fewer (same SQL source, counting distinct `step_index` values ever set to completed). So "0 came back" mostly describes people who had no step left to tick. A tick shows the box was clicked, not that the step was done.
 
 **Widest drop:** between locking a stack and coming back: 13 locked, 0 came back on a later day. Before the lock the drops are 2 (17 to 15) and 2 (15 to 13).
 
