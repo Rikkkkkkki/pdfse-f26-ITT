@@ -21,6 +21,8 @@
 
 **Every code check passes on all cases.** The two cases that do not pass are 06 and 12 (Georgian input, English steps), a known and accepted limitation.
 
+**Georgian speaker spot-check (Check 8, TT, 2026-12-11):** Reviewed Cases 06 and 12 in `run-03.json`. The Georgian `why` explanations are natural and accurate for both inputs; `day1_steps` remain in English under the accepted limitation documented below.
+
 ## Run 02's regression is fixed, with one change
 
 | Case | Run 02 | Run 03 | Why |

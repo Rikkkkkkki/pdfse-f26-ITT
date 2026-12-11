@@ -75,7 +75,7 @@ The retention tile cannot tell a learner who finished all three steps on the fir
 |---|---|---|
 | After you locked the stack, what did you do that evening, and what happened next? | Giorgi-K | TTC, by Thu 3 Dec; logged as `11-...` |
 | Did you run the starter command? Where did you stop? | Sandro-K | IG, by Thu 3 Dec; logged as `12-...` |
-| Which stack did you lock for the Excel tool, and did it make sense for it? | Konstantin-T | TT, by Fri 4 Dec; logged as `13-...` |
+| Which stack did you lock for the Excel tool, and did it make sense for it? | Konstantin-T | TT, 4 Dec; logged as `13-careerchanger-tbilisi.md` |
 
 Every conversation is logged in `01-discovery/interview-logs/`, numbered on from log 10. Ask "what happened next?", not "did you get stuck?" (log 10's note on leading questions).
 
@@ -105,9 +105,9 @@ Added to `DECISIONS.md`:
 |---|---|---|---|
 | Nick-K, self-taught, building a Telegram bot (log 03) | Messenger. He allowed a follow-up; all 5 field-week learners were reached by Messenger and all 5 locked | IG | [yes or no] |
 | Student5-K, 3rd-year, habit tracker (log 10) | In person at the student club, where TTC met him; agreed to a follow-up | TTC | [yes or no] |
-| Ana-T, design student, portfolio site (log 09) | Messenger, the channel she was first reached on; allowed a follow-up | TT | [yes or no] |
+| Ana-T, design student, portfolio site (log 09) | Messenger, the channel she was first reached on; allowed a follow-up | TT | yes |
 | Giorgi-K's friend (log 01 commitment: "introduced a friend with the same situation") | Through Giorgi-K, on Messenger | TTC | [yes or no] |
-| Two classmates of Davit (log 04: "always ask me where to start") | Through Davit, via Tatia's friend. Second-hand lead, weaker evidence | TT | [yes or no] |
+| Two classmates of Davit (log 04: "always ask me where to start") | Through Davit, via Tatia's friend. Second-hand lead, weaker evidence | TT | yes |
 
 **The exact message we sent:** "Hi, it's [name] from the StackLock team, we talked in October about your [project]. Last week 13 people used it to lock one stack for their project. Could you try it on Thursday evening and tell us what you did after you locked it?"
 

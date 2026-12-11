@@ -27,11 +27,13 @@ Written before the first day, then frozen. The commit that adds this file is the
 
 One line each day it runs: what happened, any case that did not follow the plan.
 
-- Wed 2 Dec: **Off-plan:** the AI plan feature (`/api/plan`) went live today, before the experiment ends (TTC added `GEMINI_API_KEY` and `DATABASE_URL` in Vercel). Per the rule above, every lock with `used_ai_plan = true` from today on is reported separately and does not count toward the thresholds. [TT: today's messages]
+- Wed 2 Dec: **Off-plan:** the AI plan feature (`/api/plan`) went live today, before the experiment ends (TTC added `GEMINI_API_KEY` and `DATABASE_URL` in Vercel). Per the rule above, every lock with `used_ai_plan = true` from today on is reported separately and does not count toward the thresholds.
 - Wed 2 Dec: **The suspicion above is confirmed for the baseline:** PostHog (20 to 26 Nov, read 2 Dec) shows 12 of the 13 who locked ticked all three Day 1 steps on a single day. As written above, this experiment then measures the wrong thing: the run records that instead of a verdict, and the decision rule's failure branch does not apply. [Team: decide whether to keep sending messages, and what we test next]
+- Fri 4 Dec (TT): Sent the next-day follow-up message to 1 learner; reply was a brief polite acknowledgment (along the lines of "yes, sure, will") without confirming whether step 1 worked.
+- Sun 6 Dec (TT): Sent the next-day follow-up message to 1 learner; reply was similarly brief ("yes, sure, will") without specific step-1 feedback.
 
 ## Result (filled in when it ends, not before)
 
-**The metric:** [number, on how many cases] · **Which threshold it met:** [success, failure, or too few cases]
+**The metric:** [TTC: PostHog retention count for Dec 2–6 cohorts + `used_ai_plan` split]; 2 learners messaged by TT on 4 Dec and 6 Dec (both gave brief "yes, sure, will" acknowledgments with no confirmation of step 1 or returning) · **Which threshold it met:** too few cases (2 messaged, < 5 required); additionally, the baseline Day-0 completion finding (12 of 13 ticked all 3 steps on day 0) and `/api/plan` going live on Dec 2 invalidate a standard threshold verdict per the pre-registered rules above.
 
-**What we did, per the decision rule:** [...] and the `DECISIONS.md` line that records it.
+**What we did, per the decision rule:** [Team: record whether to extend/stop and the next test] and add the `DECISIONS.md` line that records it.
