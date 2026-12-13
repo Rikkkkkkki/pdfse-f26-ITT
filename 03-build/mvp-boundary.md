@@ -34,13 +34,15 @@ The smallest complete user journey that tests whether the product creates value 
 
 | Step | Event (actor_verb_object)                          | In the schema?   |
 | ---- | -------------------------------------------------- | ---------------- |
-| 1    | `learner_opens_app`                                | yes              |
-| 2    | `learner_selects_category`                         | yes              |
+| 1    | `$pageview`                                        | yes              |
+| 2    | `stack_selected`                                   | yes              |
 | 3    | (view screen state)                                | yes              |
 | 4    | `user_commits_stack` ★                             | yes (North Star) |
 | 5    | `starter_command_copied`, `milestone_step_toggled` | yes              |
 
 **North star step:** Step 4 (`user_commits_stack`).
+
+**Correction, 13 Dec (TTC):** steps 1 and 2 first named `learner_opens_app` and `learner_selects_category`, which never fired. The names above are the live ones in `03-build/analytics/event-schema.md`.
 
 ## The DECISIONS.md line
 

@@ -73,8 +73,8 @@ The retention tile cannot tell a learner who finished all three steps on the fir
 
 | Question | Who we ask (code name) | Asked by, and by when |
 |---|---|---|
-| After you locked the stack, what did you do that evening, and what happened next? | Giorgi-K | TTC, by Thu 3 Dec; logged as `11-...` |
-| Did you run the starter command? Where did you stop? | Sandro-K | IG, by Thu 3 Dec; logged as `12-...` |
+| After you locked the stack, what did you do that evening, and what happened next? | Giorgi-K | TTC; logged as `11-student-kutaisi.md` |
+| Did you run the starter command? Where did you stop? | Sandro-K | IG; logged as `12-student-kutaisi.md` |
 | Which stack did you lock for the Excel tool, and did it make sense for it? | Konstantin-T | TT, 4 Dec; logged as `13-careerchanger-tbilisi.md` |
 
 Every conversation is logged in `01-discovery/interview-logs/`, numbered on from log 10. Ask "what happened next?", not "did you get stuck?" (log 10's note on leading questions).
@@ -97,16 +97,18 @@ Added to `DECISIONS.md`:
 
 `Wk8 · Field-week read: predicted 12, real 13 people (5 we sent it to, 8 from forwarded links); widest drop after the lock, 13 locked and 0 came back on a later day, actor: the learner; pre-lock screen work comes off, day-after follow-up goes on as experiment 1 · evidence: 03-build/analytics/break-readout.md, 03-build/experiments/experiment-1.md · owner: TTC`
 
+**Update, 12 Dec (after Experiment 1):** the "not yet" claim above is now answered. 12 of 13 who locked ticked all three Day 1 steps on the lock day, so "0 came back" mostly means nothing was left to do, not giving up. The two learners we know stopped broke the same evening: Giorgi-K (log 11, no npm, before step 1) and Konstantin-T (log 13, step-2 error, no stack fit his project). Sandro-K (log 12) finished on day 0 and came back the next day for day-two steps; his visit ticked nothing, so the retention tile cannot see it. The three follow-ups do not fully match PostHog (13 Dec check): all three say they locked `web`, which none of the 13 did, and the data has one person with fewer than three ticks, where the logs describe two. We keep the PostHog counts as the numbers and the logs as what learners told us; each log carries a data-check line. Experiment 1 stopped at 2 messaged, with no verdict. So "day-after follow-up goes on" is withdrawn: the roadmap pivots to what comes after Day 1 and to the step-2 break (`DECISIONS.md`, Wk11).
+
 ## 8. Who is next
 
 **Our field table as a funnel:** asked 5 · link delivered 5 · opened 5 · did the first step (`stack_selected`) 5 · reached the north star 5. Plus 8 people we did not ask, who came through forwarded links.
 
 | Next person (code name, role) | Channel, and our evidence for it | Sent by | Sent in the lab? |
 |---|---|---|---|
-| Nick-K, self-taught, building a Telegram bot (log 03) | Messenger. He allowed a follow-up; all 5 field-week learners were reached by Messenger and all 5 locked | IG | [yes or no] |
-| Student5-K, 3rd-year, habit tracker (log 10) | In person at the student club, where TTC met him; agreed to a follow-up | TTC | [yes or no] |
+| Nick-K, self-taught, building a Telegram bot (log 03) | Messenger. He allowed a follow-up; all 5 field-week learners were reached by Messenger and all 5 locked | IG | yes |
+| Student5-K, 3rd-year, habit tracker (log 10) | In person at the student club, where TTC met him; agreed to a follow-up | TTC | yes |
 | Ana-T, design student, portfolio site (log 09) | Messenger, the channel she was first reached on; allowed a follow-up | TT | yes |
-| Giorgi-K's friend (log 01 commitment: "introduced a friend with the same situation") | Through Giorgi-K, on Messenger | TTC | [yes or no] |
+| Giorgi-K's friend (log 01 commitment: "introduced a friend with the same situation") | Through Giorgi-K, on Messenger | TTC | no: in the 5 Dec follow-up (log 11) Giorgi-K allowed one more message but no introductions |
 | Two classmates of Davit (log 04: "always ask me where to start") | Through Davit, via Tatia's friend. Second-hand lead, weaker evidence | TT | yes |
 
 **The exact message we sent:** "Hi, it's [name] from the StackLock team, we talked in October about your [project]. Last week 13 people used it to lock one stack for their project. Could you try it on Thursday evening and tell us what you did after you locked it?"

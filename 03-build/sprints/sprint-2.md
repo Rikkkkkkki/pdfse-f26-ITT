@@ -55,13 +55,15 @@ Our definition of done: The StackLock single-screen web app runs live on Vercel 
 **Dashboard (owner IG):** public, no login, linked in the README: https://eu.posthog.com/shared/wqxoS6c1XDrbTAFXhmvvYB5lAKvEVA
 
 - **Tile 1 · Trends:** total count of the north star `user_commits_stack` across the field week, read day by day against the Lab 8 prediction of 12 locked stacks from real learners.
-- **Tile 2 · Funnel:** `learner_opens_app` ➔ `learner_selects_category` ➔ `user_commits_stack`, so the drop-off between opening, selecting a category, and committing shows in one view.
-- **Tile 3 · Retention:** weekly return of learners who fired `user_commits_stack`, so a one-off commit is told apart from a learner who comes back to the Day 1 checklist.
+- **Tile 2 · Funnel:** `$pageview` ➔ `stack_selected` ➔ `user_commits_stack`, so the drop-off between opening, selecting a stack, and committing shows in one view.
+- **Tile 3 · Retention:** cohorts by first `user_commits_stack`, returning with `milestone_step_toggled`, day 1 to day 7, so a one-off commit is told apart from a learner who comes back to the Day 1 checklist.
+
+**Correction, 13 Dec (TTC):** tiles 2 and 3 first named events that do not exist (`learner_opens_app`, `learner_selects_category`) and a weekly retention. The names above are the ones in `03-build/analytics/event-schema.md` and on the live dashboard, and the retention definition matches `03-build/analytics/break-readout.md` section 4.
 
 **Internal filter checked:** the shared dashboard applies the internal filter from `03-build/analytics/event-schema.md` (`Host does not contain localhost`, team/test distinct IDs excluded). I verified it by toggling the filter off and on: with it off our own test commits appear and inflate the count; with it on they drop out and the Trends total matches the Gate reconcile count of 3 in `event-schema.md`. I also opened the shared link in a logged-out browser to confirm an outside evaluator sees the same filtered numbers.
 
 ### S9 · Mid-Week Look & Funnel Audit · owner TTC · reviewer TT · 2 h
-**As** Build lead, **I** inspect PostHog metrics midway through the week to check conversion rates from `learner_opens_app` to `user_commits_stack` and identify drop-off bottlenecks.
+**As** Build lead, **I** inspect PostHog metrics midway through the week to check conversion rates from `$pageview` to `user_commits_stack` and identify drop-off bottlenecks.
 
 ## Field week: who uses it
 

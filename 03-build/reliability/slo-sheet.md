@@ -1,6 +1,6 @@
 # SLO sheet
 
-**Status:** draft. The measuring events below are in the code (`app/app/page.tsx`, `handleMakePlan`) but NOT live in production yet: the AI feature needs `GEMINI_API_KEY` set in Vercel and a deploy. Until then the target cannot be measured, and the sheet says so rather than pretending.
+**Status:** live. The AI plan has been in production since 2 Dec 2026 (`GEMINI_API_KEY` set in Vercel), and the measuring events below fire from the live page (`app/app/page.tsx`, `handleMakePlan`). How many real measurements exist today is under "Today, in production".
 
 ## The promise, in the learner's words
 
@@ -17,7 +17,7 @@ From interviews 01 and 05: the pain is weeks of deciding. A plan that takes a mi
 | Bad finish | `plan_failed` fires when the model call errors, times out, or its answer fails parsing (the learner then sees the fixed stack list); property `reason` (`timeout`, `bad_json`, `provider_error`) |
 | Where it is read | PostHog Trends on those events, plus the Neon `commitments` table for what was locked |
 
-All three are in `app/app/page.tsx`. `plan_shown` also fires when the answer is `none` (the learner got an honest "this does not fit"), which counts as a good finish. `plan_failed` reasons in the code: `timeout`, `provider_error`, `refusal` (blocked by Gemini's filters), `bad_output`, `rate_limited`, `daily_cap`, `disabled`, `forbidden`, `not_configured`, `too_long`, `empty`, `network`. Target 1 counts only failures we own or the provider causes (`timeout`, `provider_error`, `bad_output`, `network`); `refusal`, the limits and the kill switch are reported next to it, not inside it. None of the three is in `event-schema.md` yet (left for the team's schema review).
+All three are in `app/app/page.tsx`. `plan_shown` also fires when the answer is `none` (the learner got an honest "this does not fit"), which counts as a good finish. `plan_failed` reasons in the code: `timeout`, `provider_error`, `refusal` (blocked by Gemini's filters), `bad_output`, `rate_limited`, `daily_cap`, `disabled`, `forbidden`, `not_configured`, `too_long`, `empty`, `network`. Target 1 counts only failures we own or the provider causes (`timeout`, `provider_error`, `bad_output`, `network`); `refusal`, the limits and the kill switch are reported next to it, not inside it. All three are in `03-build/analytics/event-schema.md`, marked Live = yes.
 
 ## The targets
 
@@ -28,15 +28,25 @@ All three are in `app/app/page.tsx`. `plan_shown` also fires when the answer is 
 
 With fewer than 20 requests in a window the target is reported as "too few to say", not as met.
 
+**Error budget:** target 1 allows 1 failed plan in every 20 requests (5%); target 2 allows 2 slow plans in every 20 shown (10%).
+
 ## When we miss it
 
 - A learner who hits `plan_failed` still gets the fixed stack list, so the product stays usable; the miss costs the AI feature's value, not the core journey.
-- Two windows in a row under target 1: stop adding features and read the failing `reason` values first.
+- Two windows in a row under target 1: stop adding features and read the failing `reason` values first. TTC (Build lead) reads the targets each Monday and makes that call.
 - The provider's own uptime is outside our control. We measure what the learner experienced, not what the provider promises.
 
 ## The biggest known risk to target 1: free-tier quota
 
 On 2026-12-01 three local test runs (about 60 plan calls) used up the day's free quota on `gemini-3.8-flash` and `gemini-3.7-flash`; from then on every plan came from `gemini-3.5-flash-lite`, the last model in the chain. Its quota is the last line before `plan_failed`. A busy launch day could hit it. Watch `plan_shown.model` (which model answered) next to the targets; if most answers come from Flash-Lite, or `plan_failed` with `rate_limited` appears, quota is the cause.
+
+## Today, in production
+
+**Real measurements: 0.** PostHog (SQL on `plan_requested`, `plan_shown`, `plan_failed`, localhost excluded, read 13 Dec 2026 by TTC) holds 14 plan events, and all of them come from one browser in 9 minutes on 2 Dec (21:57 to 22:06 Tbilisi time): TTC's own check while setting the key in Vercel. That browser ID predates every field-week learner's. No learner has asked for a plan since; the last lock of any kind was 26 Nov (`03-build/experiments/experiment-1.md`).
+
+What the team check showed, not counted against the targets: 8 requests, 6 plans shown, 2 `plan_failed` with `not_configured` (sent before the new key had deployed), and the slowest plan at 10.5 seconds, over target 2's 8 seconds. One slow plan in 6 is no verdict, but it is the first production number, and it points at the same cause as the local runs (below): quota on the better models.
+
+**Enough to claim the targets?** No. Both targets need at least 20 requests in a window and we have 0 real ones, so both read "too few to say". The first real numbers come with the next learners we send the link to (Lab 10's five named people).
 
 ## Measured so far (local eval, 2026-12-01, not production)
 

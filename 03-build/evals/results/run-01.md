@@ -44,7 +44,7 @@ Both Georgian cases got the reason (`why`) in Georgian but all three steps in En
 
 ## Judge spot-check (the human column)
 
-All 20 judged verdicts were read on 2026-12-01 (first pass by Claude Code; [TTC to reread and confirm, TT to confirm 06 and 12 as a Georgian speaker]).
+All 20 judged verdicts were read on 2026-12-01 (first pass by Claude Code; reread and confirmed by TTC; cases 06 and 12 confirmed by TT as a Georgian speaker, see `run-03.md`).
 
 | Case | Judge said | Human verdict | Why |
 |---|---|---|---|

@@ -22,4 +22,6 @@
 **Commitment:** Allowed one more message; no introductions.
 **Next:** Ask the next follow-up what they did right after locking, and whether their project type was in the list.
 
+**Data check (PostHog, read 13 Dec by TTC):** none of the 13 people who locked between 20 and 26 Nov locked `web` (all locked `bot`, `mobile` or `game`), and only one ticked fewer than three steps: a `bot` lock at 01:43 on Thu 26 Nov, with 0 ticks. No one ticked exactly one step, so his "I did the first step" is not in the data. He may have locked on the phone before moving to the laptop (two browsers count as two people), or locked outside the window. We keep his account as he told it.
+
 **Leading check:** TT opened with "What happened with the Excel tool since we talked?", then "And then what happened?", and did not ask "did you get stuck?".

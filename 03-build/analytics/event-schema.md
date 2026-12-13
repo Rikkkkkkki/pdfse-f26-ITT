@@ -26,6 +26,8 @@ Names and properties below are copied from `app/app/page.tsx` (checked 2026-12-0
 | AI plan: shown | `plan_shown` | system, after the learner asks | `stack_id` (or `none`), `latency_ms`, `model_ms`, `model` | TTC | yes (PostHog SQL insight, 2026-12-02, team test) |
 | AI plan: failed | `plan_failed` | system, after the learner asks | `reason`, `latency_ms` | TTC | yes (PostHog SQL insight, 2026-12-02, team test) |
 
+**Checked 2026-12-13 (TTC):** every event marked Live = yes above exists in PostHog under exactly that name (SQL insight, events since 15 Nov: `$pageview` 48, `stack_selected` 26, `user_commits_stack` 16, `stack_recommitted` 15, `milestone_step_toggled` 84, `starter_command_copied` 11, `day1_proof_submitted` 14, `change_selection_clicked` 19, `plan_requested` 8, `plan_shown` 6, `plan_failed` 2). Counts include team tests; the three `plan_*` events so far come only from the team's 2 Dec check.
+
 The project idea text is never sent to PostHog. `user_commits_stack` carries only `has_idea` (true or false). An earlier version of this file listed a `project_idea` property; the code never sent it.
 
 ## Rules we are following
